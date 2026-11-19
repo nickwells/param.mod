@@ -6,7 +6,7 @@ import (
 
 	"github.com/nickwells/errutil.mod/errutil"
 	"github.com/nickwells/param.mod/v7/param"
-	"github.com/nickwells/testhelper.mod/v2/testhelper"
+	"github.com/nickwells/testhelper.mod/v3/testhelper"
 )
 
 // Parser holds the values needed to test that the parameters given in a PSet
@@ -20,7 +20,7 @@ import (
 // If the CmpFunc returns a non-nil error the test is taken to have
 // failed. The CmpFunc will be passed the Val and ExpVal values and should
 // check that the contents of Val after parsing the Args matches the
-// ExpVal. You might find the testhelper.DiffVals func to be of help with
+// ExpVal. You might find the testhelper.DiffAnyVal func to be of help with
 // this.
 //
 // You should construct the PSet, adding params that set values in Val so

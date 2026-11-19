@@ -5,7 +5,7 @@ import (
 
 	"github.com/nickwells/param.mod/v7/param"
 	"github.com/nickwells/param.mod/v7/paramset"
-	"github.com/nickwells/testhelper.mod/v2/testhelper"
+	"github.com/nickwells/testhelper.mod/v3/testhelper"
 )
 
 type pfxFunc struct {
@@ -16,38 +16,35 @@ type pfxFunc struct {
 func TestSetEnv(t *testing.T) {
 	testCases := []struct {
 		testhelper.ID
-		seq              []pfxFunc
-		panicExpected    bool
-		panicMustContain []string
+		testhelper.ExpPanic
+		seq []pfxFunc
 	}{
 		{
 			ID: testhelper.MkID("empty set - SetEnvPrefix - empty prefix"),
+			ExpPanic: testhelper.MkExpPanic(
+				`environment variable prefix must not be empty`),
 			seq: []pfxFunc{
 				{
 					pfx: "",
 					f:   (*param.PSet).SetEnvPrefix,
 				},
 			},
-			panicExpected: true,
-			panicMustContain: []string{
-				`environment variable prefix must not be empty`,
-			},
 		},
 		{
 			ID: testhelper.MkID("empty set - AddEnvPrefix - empty prefix"),
+			ExpPanic: testhelper.MkExpPanic(
+				`environment variable prefix must not be empty`),
 			seq: []pfxFunc{
 				{
 					pfx: "",
 					f:   (*param.PSet).AddEnvPrefix,
 				},
 			},
-			panicExpected: true,
-			panicMustContain: []string{
-				`environment variable prefix must not be empty`,
-			},
 		},
 		{
 			ID: testhelper.MkID("one prefix - AddEnvPrefix - empty prefix"),
+			ExpPanic: testhelper.MkExpPanic(
+				`environment variable prefix must not be empty`),
 			seq: []pfxFunc{
 				{
 					pfx: "somePfx_",
@@ -57,10 +54,6 @@ func TestSetEnv(t *testing.T) {
 					pfx: "",
 					f:   (*param.PSet).AddEnvPrefix,
 				},
-			},
-			panicExpected: true,
-			panicMustContain: []string{
-				`environment variable prefix must not be empty`,
 			},
 		},
 		{
@@ -71,7 +64,6 @@ func TestSetEnv(t *testing.T) {
 					f:   (*param.PSet).SetEnvPrefix,
 				},
 			},
-			panicExpected: false,
 		},
 		{
 			ID: testhelper.MkID("one prefix - AddEnvPrefix - good prefix"),
@@ -85,28 +77,30 @@ func TestSetEnv(t *testing.T) {
 					f:   (*param.PSet).AddEnvPrefix,
 				},
 			},
-			panicExpected: false,
 		},
 		{
 			ID: testhelper.MkID("one prefix - AddEnvPrefix - bad prefix"),
-			seq: []pfxFunc{
-				{
-					pfx: "some_Pfx_",
-					f:   (*param.PSet).SetEnvPrefix,
-				},
-				{
-					pfx: "some_",
-					f:   (*param.PSet).AddEnvPrefix,
-				},
-			},
-			panicExpected: true,
-			panicMustContain: []string{
+			ExpPanic: testhelper.MkExpPanic(
 				`invalid environment variable prefix: "some_": ` +
 					`it's a prefix of the already added: "some_Pfx_"`,
+			),
+			seq: []pfxFunc{
+				{
+					pfx: "some_Pfx_",
+					f:   (*param.PSet).SetEnvPrefix,
+				},
+				{
+					pfx: "some_",
+					f:   (*param.PSet).AddEnvPrefix,
+				},
 			},
 		},
 		{
 			ID: testhelper.MkID("one prefix - AddEnvPrefix - bad prefix"),
+			ExpPanic: testhelper.MkExpPanic(
+				`invalid environment variable prefix: "some_Pfx_": ` +
+					`the already added: "some_" is a prefix of it`,
+			),
 			seq: []pfxFunc{
 				{
 					pfx: "some_",
@@ -116,39 +110,18 @@ func TestSetEnv(t *testing.T) {
 					pfx: "some_Pfx_",
 					f:   (*param.PSet).AddEnvPrefix,
 				},
-			},
-			panicExpected: true,
-			panicMustContain: []string{
-				`invalid environment variable prefix: "some_Pfx_": ` +
-					`the already added: "some_" is a prefix of it`,
 			},
 		},
 	}
 	for _, tc := range testCases {
 		ps := paramset.NewNoHelpNoExitNoErrRpt()
 
-		panicked, panicVal := panicEnvPrefix(t, tc.seq, ps)
+		panicked, panicVal, stack := testhelper.PanicSafe(func() {
+			for _, pf := range tc.seq {
+				pf.f(ps, pf.pfx)
+			}
+		})
 
-		testhelper.PanicCheckError(t, tc.IDStr(),
-			panicked, tc.panicExpected,
-			panicVal, tc.panicMustContain)
+		testhelper.CheckExpPanicError(t, panicked, panicVal, tc, stack)
 	}
-}
-
-func panicEnvPrefix(t *testing.T, seq []pfxFunc, ps *param.PSet,
-) (panicked bool, panicVal any) {
-	t.Helper()
-
-	defer func() {
-		if r := recover(); r != nil {
-			panicked = true
-			panicVal = r
-		}
-	}()
-
-	for _, pf := range seq {
-		pf.f(ps, pf.pfx)
-	}
-
-	return panicked, panicVal
 }

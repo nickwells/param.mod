@@ -8,7 +8,7 @@ import (
 	"github.com/nickwells/param.mod/v7/paramset"
 	"github.com/nickwells/param.mod/v7/paramtest"
 	"github.com/nickwells/param.mod/v7/psetter"
-	"github.com/nickwells/testhelper.mod/v2/testhelper"
+	"github.com/nickwells/testhelper.mod/v3/testhelper"
 )
 
 // MyConfig is an example of a struct that holds values to be set by the

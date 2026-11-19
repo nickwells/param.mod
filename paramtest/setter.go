@@ -6,7 +6,7 @@ import (
 	"github.com/nickwells/param.mod/v7/param"
 	"github.com/nickwells/param.mod/v7/psetter"
 	"github.com/nickwells/param.mod/v7/ptypes"
-	"github.com/nickwells/testhelper.mod/v2/testhelper"
+	"github.com/nickwells/testhelper.mod/v3/testhelper"
 )
 
 // Setter holds the values needed to test a param.Setter and provides methods
@@ -61,11 +61,11 @@ func (s *Setter) SetVR(vr param.ValueReq) {
 func (s Setter) Test(t *testing.T) {
 	t.Helper()
 
-	panicked, panicVal := testhelper.PanicSafe(
+	panicked, panicVal, stack := testhelper.PanicSafe(
 		func() {
 			s.PSetter.CheckSetter(s.ParamName)
 		})
-	testhelper.CheckExpPanic(t, panicked, panicVal, s)
+	testhelper.CheckExpPanic(t, panicked, panicVal, s, stack)
 
 	if panicked || s.PanicExpected() {
 		return

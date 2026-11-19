@@ -6,7 +6,7 @@ import (
 	"github.com/nickwells/param.mod/v7/param"
 	"github.com/nickwells/param.mod/v7/paramset"
 	"github.com/nickwells/param.mod/v7/psetter"
-	"github.com/nickwells/testhelper.mod/v2/testhelper"
+	"github.com/nickwells/testhelper.mod/v3/testhelper"
 )
 
 func TestSuggestVals(t *testing.T) {
@@ -54,7 +54,7 @@ func TestSuggestVals(t *testing.T) {
 	for _, tc := range testCases {
 		t.Run(tc.Name, func(t *testing.T) {
 			results := tc.sf(ps, trialName)
-			testhelper.DiffStringSlice(t,
+			testhelper.DiffSliceString(t,
 				tc.IDStr(), "suggested vals",
 				results, tc.expResult)
 		})

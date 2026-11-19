@@ -8,7 +8,7 @@ import (
 	"github.com/nickwells/param.mod/v7/param"
 	"github.com/nickwells/param.mod/v7/paramset"
 	"github.com/nickwells/param.mod/v7/psetter"
-	"github.com/nickwells/testhelper.mod/v2/testhelper"
+	"github.com/nickwells/testhelper.mod/v3/testhelper"
 )
 
 // TestPSet runs various tests around constructing a parameter set
@@ -33,10 +33,10 @@ func TestPSet(t *testing.T) {
 	for _, tc := range testCases {
 		var ps *param.PSet
 
-		panicked, panicVal := testhelper.PanicSafe(func() {
+		panicked, panicVal, stack := testhelper.PanicSafe(func() {
 			ps = paramset.NewNoHelpNoExitNoErrRpt(tc.psOpts...)
 		})
-		if !testhelper.CheckExpPanicError(t, panicked, panicVal, tc) &&
+		if !testhelper.CheckExpPanicError(t, panicked, panicVal, tc, stack) &&
 			!panicked {
 			if err := ps.AlreadyParsed(); err != nil {
 				t.Log(tc.IDStr())
@@ -199,7 +199,7 @@ func TestPSet_SetGroupDescription(t *testing.T) {
 			}
 		}
 
-		testhelper.PanicCheckErrorWithStack(t, tc.IDStr(),
+		testhelper.PanicCheckError(t, tc.IDStr(),
 			panicked, tc.panicExpected,
 			panicVal, tc.panicMsgContains, stackTrace)
 

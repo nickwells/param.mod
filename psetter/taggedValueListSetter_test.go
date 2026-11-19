@@ -7,20 +7,15 @@ import (
 	"github.com/nickwells/param.mod/v7/paramtest"
 	"github.com/nickwells/param.mod/v7/psetter"
 	"github.com/nickwells/param.mod/v7/ptypes"
-	"github.com/nickwells/testhelper.mod/v2/testhelper"
-)
-
-const (
-	updFlagNameTaggedValueList     = "upd-gf-TaggedValueList"
-	keepBadFlagNameTaggedValueList = "keep-bad-TaggedValueList"
+	"github.com/nickwells/testhelper.mod/v3/testhelper"
 )
 
 var commonGFCTaggedValueList = testhelper.GoldenFileCfg{
-	DirNames:               []string{"testdata", "TaggedValueList"},
+	DirNames:               []string{"TaggedValueList"},
 	Pfx:                    "gf",
 	Sfx:                    "txt",
-	UpdFlagName:            updFlagNameTaggedValueList,
-	KeepBadResultsFlagName: keepBadFlagNameTaggedValueList,
+	UpdFlagName:            "upd-files-TaggedValueList",
+	KeepBadResultsFlagName: "keep-bad-results-TaggedValueList",
 }
 
 func init() {
@@ -203,7 +198,7 @@ func TestSetterTaggedValueList(t *testing.T) {
 	}
 
 	for _, tc := range testCases {
-		f := func(t *testing.T) {
+		t.Run(tc.IDStr(), func(t *testing.T) {
 			tc.GFC = commonGFCTaggedValueList
 
 			if tc.ParamName == "" {
@@ -214,8 +209,6 @@ func TestSetterTaggedValueList(t *testing.T) {
 			tc.ValDescriber = true
 
 			tc.Test(t)
-		}
-
-		t.Run(tc.IDStr(), f)
+		})
 	}
 }

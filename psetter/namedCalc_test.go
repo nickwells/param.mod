@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	"github.com/nickwells/param.mod/v7/psetter"
-	"github.com/nickwells/testhelper.mod/v2/testhelper"
+	"github.com/nickwells/testhelper.mod/v3/testhelper"
 )
 
 func TestTaggedCalc_Check(t *testing.T) {

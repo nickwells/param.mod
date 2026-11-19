@@ -11,7 +11,7 @@ import (
 	"github.com/nickwells/param.mod/v7/param"
 	"github.com/nickwells/param.mod/v7/psetter"
 	"github.com/nickwells/param.mod/v7/ptypes"
-	"github.com/nickwells/testhelper.mod/v2/testhelper"
+	"github.com/nickwells/testhelper.mod/v3/testhelper"
 )
 
 func TestSetWithVal(t *testing.T) {
@@ -519,12 +519,9 @@ func TestSetWithVal(t *testing.T) {
 		err := tc.s.SetWithVal(paramName, tc.value)
 		if testhelper.CheckExpErr(t, err, tc) && err == nil {
 			newVal := tc.s.CurrentValue()
-			if newVal != tc.expVal {
-				t.Log(tc.IDStr())
-				t.Log("\t: expected: ", tc.expVal)
-				t.Log("\t:      got: ", newVal)
-				t.Errorf("\t: unexpected value\n")
-			}
+			testhelper.DiffString(t,
+				tc.IDStr(), "CurrentValue",
+				newVal, tc.expVal)
 		}
 	}
 }

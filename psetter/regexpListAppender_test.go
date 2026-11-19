@@ -7,20 +7,15 @@ import (
 	"github.com/nickwells/param.mod/v7/param"
 	"github.com/nickwells/param.mod/v7/paramtest"
 	"github.com/nickwells/param.mod/v7/psetter"
-	"github.com/nickwells/testhelper.mod/v2/testhelper"
-)
-
-const (
-	updFlagNameRegexpListAppender     = "upd-gf-RegexpListAppender"
-	keepBadFlagNameRegexpListAppender = "keep-bad-RegexpListAppender"
+	"github.com/nickwells/testhelper.mod/v3/testhelper"
 )
 
 var commonGFCRegexpListAppender = testhelper.GoldenFileCfg{
-	DirNames:               []string{"testdata", "RegexpListAppender"},
+	DirNames:               []string{"RegexpListAppender"},
 	Pfx:                    "gf",
 	Sfx:                    "txt",
-	UpdFlagName:            updFlagNameRegexpListAppender,
-	KeepBadResultsFlagName: keepBadFlagNameRegexpListAppender,
+	UpdFlagName:            "upd-files-RegexpListAppender",
+	KeepBadResultsFlagName: "keep-bad-results-RegexpListAppender",
 }
 
 func init() {

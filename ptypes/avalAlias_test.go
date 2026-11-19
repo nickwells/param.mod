@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	"github.com/nickwells/param.mod/v7/ptypes"
-	"github.com/nickwells/testhelper.mod/v2/testhelper"
+	"github.com/nickwells/testhelper.mod/v3/testhelper"
 )
 
 func TestAliasesString(t *testing.T) {
@@ -60,11 +60,7 @@ func TestAliasesAllowedValuesAliasMap(t *testing.T) {
 	for _, tc := range testCases {
 		actVal := tc.a.AllowedValuesAliasMap()
 
-		err := testhelper.DiffVals(actVal, tc.expVal)
-		if err != nil {
-			t.Log(tc.IDStr())
-			t.Errorf("\t: bad copy: %s\n", err)
-		}
+		testhelper.DiffAnyVal(t, tc.IDStr(), "aliases", actVal, tc.expVal)
 	}
 }
 
@@ -325,8 +321,8 @@ func TestAliasValueLengths(t *testing.T) {
 				err = tc.a.CheckMapLengths(tc.minLen, tc.maxLen)
 			}
 
-			panicked, panicVal := testhelper.PanicSafe(f)
-			if testhelper.CheckExpPanicError(t, panicked, panicVal, tc) {
+			panicked, panicVal, stack := testhelper.PanicSafe(f)
+			if testhelper.CheckExpPanicError(t, panicked, panicVal, tc, stack) {
 				return
 			}
 

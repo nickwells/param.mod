@@ -7,20 +7,15 @@ import (
 	"github.com/nickwells/param.mod/v7/paramtest"
 	"github.com/nickwells/param.mod/v7/psetter"
 	"github.com/nickwells/param.mod/v7/ptypes"
-	"github.com/nickwells/testhelper.mod/v2/testhelper"
-)
-
-const (
-	updFlagNameEnum     = "upd-gf-Enum"
-	keepBadFlagNameEnum = "keep-bad-Enum"
+	"github.com/nickwells/testhelper.mod/v3/testhelper"
 )
 
 var commonGFCEnum = testhelper.GoldenFileCfg{
-	DirNames:               []string{"testdata", "Enum"},
+	DirNames:               []string{"Enum"},
 	Pfx:                    "gf",
 	Sfx:                    "txt",
-	UpdFlagName:            updFlagNameEnum,
-	KeepBadResultsFlagName: keepBadFlagNameEnum,
+	UpdFlagName:            "upd-files-Enum",
+	KeepBadResultsFlagName: "keep-bad-results-Enum",
 }
 
 func init() {

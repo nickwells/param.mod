@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	"github.com/nickwells/param.mod/v7/ptypes"
-	"github.com/nickwells/testhelper.mod/v2/testhelper"
+	"github.com/nickwells/testhelper.mod/v3/testhelper"
 )
 
 func TestAllowedVals(t *testing.T) {
@@ -69,11 +69,7 @@ func TestAllowedValuesMap(t *testing.T) {
 	for _, tc := range testCases {
 		actVal := tc.av.AllowedValuesMap()
 
-		err := testhelper.DiffVals(actVal, tc.expVal)
-		if err != nil {
-			t.Log(tc.IDStr())
-			t.Errorf("\t: bad copy: %s\n", err)
-		}
+		testhelper.DiffAnyVal(t, tc.IDStr(), "allowed vals", actVal, tc.expVal)
 	}
 }
 

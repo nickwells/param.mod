@@ -1,45 +1,44 @@
 package psetter_test
 
 import (
-	"fmt"
 	"testing"
 
 	"github.com/nickwells/param.mod/v7/param"
 	"github.com/nickwells/param.mod/v7/psetter"
-	"github.com/nickwells/testhelper.mod/v2/testhelper"
+	"github.com/nickwells/testhelper.mod/v3/testhelper"
 )
 
 func TestBoolSet(t *testing.T) {
 	var b bool
 
-	bs := psetter.Bool{Value: &b}
-	bsInv := psetter.Bool{
-		Value:  &b,
-		Invert: true,
-	}
-
-	paramTestCases := [...]struct {
-		name        string
-		ps          param.Setter
-		expectedVal bool
+	testCases := [...]struct {
+		testhelper.ID
+		testhelper.ExpErr
+		ps     param.Setter
+		expVal bool
 	}{
-		{"Bool", bs, true},
-		{"Bool (inverted)", bsInv, false},
+		{
+			ID:     testhelper.MkID("Bool"),
+			ps:     psetter.Bool{Value: &b},
+			expVal: true,
+		},
+		{
+			ID: testhelper.MkID("Bool (inverted)"),
+			ps: psetter.Bool{
+				Value:  &b,
+				Invert: true,
+			},
+			expVal: false,
+		},
 	}
-	for _, tc := range paramTestCases {
-		b = !tc.expectedVal // force the value to != the expected value
+	for _, tc := range testCases {
+		b = !tc.expVal // force the value to != the expected value
 
 		err := tc.ps.Set("dummy")
-		if err != nil {
-			t.Error(tc.name,
-				"Set(...) returned an unexpected error:",
-				err)
-		}
+		testhelper.CheckExpErr(t, err, tc)
 
-		if b != tc.expectedVal {
-			t.Error(tc.name,
-				"Set(...) did not set the value to ",
-				tc.expectedVal)
+		if err == nil {
+			testhelper.DiffBool(t, tc.IDStr(), "val", b, tc.expVal)
 		}
 	}
 }
@@ -47,83 +46,74 @@ func TestBoolSet(t *testing.T) {
 func TestBoolSetVal(t *testing.T) {
 	var b bool
 
-	bs := psetter.Bool{Value: &b}
-	bsInv := psetter.Bool{
-		Value:  &b,
-		Invert: true,
-	}
-
 	testCases := []struct {
-		name             string
-		ps               param.Setter
-		paramVal         string
-		expectedVal      bool
-		errExpected      bool
-		errShouldContain []string
+		testhelper.ID
+		testhelper.ExpErr
+		ps       param.Setter
+		paramVal string
+		expVal   bool
 	}{
 		{
-			name:        "good - set to true",
-			ps:          bs,
-			paramVal:    "true",
-			expectedVal: true,
+			ID:       testhelper.MkID("good - set to true"),
+			ps:       psetter.Bool{Value: &b},
+			paramVal: "true",
+			expVal:   true,
 		},
 		{
-			name:        "good - set to false",
-			ps:          bs,
-			paramVal:    "false",
-			expectedVal: false,
+			ID:       testhelper.MkID("good - set to false"),
+			ps:       psetter.Bool{Value: &b},
+			paramVal: "false",
+			expVal:   false,
 		},
 		{
-			name:        "bad - invalid param",
-			ps:          bs,
-			paramVal:    "blah",
-			errExpected: true,
-			errShouldContain: []string{
+			ID: testhelper.MkID("bad - invalid param"),
+			ExpErr: testhelper.MkExpErr(
 				"cannot interpret 'blah' as either true or false",
+			),
+			ps:       psetter.Bool{Value: &b},
+			paramVal: "blah",
+		},
+		{
+			ID: testhelper.MkID("good (inverted) - set to true"),
+			ps: psetter.Bool{
+				Value:  &b,
+				Invert: true,
 			},
+			paramVal: "true",
+			expVal:   false,
 		},
 		{
-			name:        "good (inverted) - set to true",
-			ps:          bsInv,
-			paramVal:    "true",
-			expectedVal: false,
+			ID: testhelper.MkID("good (inverted) - set to false"),
+			ps: psetter.Bool{
+				Value:  &b,
+				Invert: true,
+			},
+			paramVal: "false",
+			expVal:   true,
 		},
 		{
-			name:        "good (inverted) - set to false",
-			ps:          bsInv,
-			paramVal:    "false",
-			expectedVal: true,
-		},
-		{
-			name:        "bad (inverted) - invalid param",
-			ps:          bsInv,
-			paramVal:    "blah",
-			errExpected: true,
-			errShouldContain: []string{
+			ID: testhelper.MkID("bad (inverted) - invalid param"),
+			ExpErr: testhelper.MkExpErr(
 				"cannot interpret 'blah' as either true or false",
+			),
+			ps: psetter.Bool{
+				Value:  &b,
+				Invert: true,
 			},
+			paramVal: "blah",
 		},
 	}
 
-	for i, tc := range testCases {
-		tcID := fmt.Sprintf("test %d: %s", i, tc.name)
-		b = !tc.expectedVal
+	for _, tc := range testCases {
+		b = !tc.expVal // force the value to != the expected value
 		err := tc.ps.SetWithVal("dummy", tc.paramVal)
 
-		ok := testhelper.CheckError(t, tcID,
-			err, tc.errExpected, tc.errShouldContain)
-		if ok {
-			if err != nil {
-				if b != !tc.expectedVal {
-					t.Log(tcID)
-					t.Errorf("\t: value was changed despite error\n")
-				}
-			} else {
-				if b != tc.expectedVal {
-					t.Log(tcID)
-					t.Errorf("\t: value was expected to be %v\n", b)
-				}
-			}
+		testhelper.CheckExpErr(t, err, tc)
+
+		if err != nil {
+			testhelper.DiffBool(t, tc.IDStr(), "val (with err)", b, !tc.expVal)
+		} else {
+			testhelper.DiffBool(t, tc.IDStr(), "val", b, tc.expVal)
 		}
 	}
 }

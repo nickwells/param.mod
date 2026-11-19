@@ -1,65 +1,60 @@
 package psetter_test
 
 import (
-	"fmt"
 	"testing"
 	"time"
 
 	"github.com/nickwells/check.mod/v2/check"
 	"github.com/nickwells/param.mod/v7/psetter"
-	"github.com/nickwells/testhelper.mod/v2/testhelper"
+	"github.com/nickwells/testhelper.mod/v3/testhelper"
 )
 
 func TestDuration(t *testing.T) {
 	testCases := []struct {
-		name          string
-		val           string
-		expDuration   time.Duration
-		check         check.ValCk[time.Duration]
-		errorExpected bool
+		testhelper.ID
+		testhelper.ExpErr
+		val         string
+		expDuration time.Duration
+		check       check.ValCk[time.Duration]
 	}{
 		{
-			name:          "bad duration",
-			val:           "blah",
-			errorExpected: true,
+			ID: testhelper.MkID("bad duration"),
+			ExpErr: testhelper.MkExpErr(
+				"could not parse \"blah\" as a duration"),
+			val: "blah",
 		},
 		{
-			name:          "good duration - 1 hour",
-			val:           "1h",
-			expDuration:   time.Duration(1) * time.Hour,
-			errorExpected: false,
+			ID:          testhelper.MkID("good duration - 1 hour"),
+			val:         "1h",
+			expDuration: time.Duration(1) * time.Hour,
 		},
 		{
-			name:          "bad duration - 1 hour LT check",
-			val:           "1h",
-			check:         check.ValLT(time.Duration(1) * time.Hour),
-			errorExpected: true,
+			ID:     testhelper.MkID("bad duration - 1 hour LT check"),
+			ExpErr: testhelper.MkExpErr("the value", "must be less than"),
+			val:    "1h",
+			check:  check.ValLT(time.Duration(1) * time.Hour),
 		},
 		{
-			name:          "good duration - 1 hour LT check",
-			val:           "1m",
-			expDuration:   time.Duration(1) * time.Minute,
-			check:         check.ValLT(time.Duration(1) * time.Hour),
-			errorExpected: false,
+			ID:          testhelper.MkID("good duration - 1 hour LT check"),
+			val:         "1m",
+			expDuration: time.Duration(1) * time.Minute,
+			check:       check.ValLT(time.Duration(1) * time.Hour),
 		},
 		{
-			name:          "good duration - 2 hour GT check",
-			val:           "2h",
-			expDuration:   time.Duration(2) * time.Hour,
-			check:         check.ValGT(time.Duration(1) * time.Hour),
-			errorExpected: false,
+			ID:          testhelper.MkID("good duration - 2 hour GT check"),
+			val:         "2h",
+			expDuration: time.Duration(2) * time.Hour,
+			check:       check.ValGT(time.Duration(1) * time.Hour),
 		},
 		{
-			name:          "bad duration - 1 hour GT check",
-			val:           "1h",
-			check:         check.ValGT(time.Duration(1) * time.Hour),
-			errorExpected: true,
+			ID:     testhelper.MkID("bad duration - 1 hour GT check"),
+			ExpErr: testhelper.MkExpErr("the value", "must be greater than"),
+			val:    "1h",
+			check:  check.ValGT(time.Duration(1) * time.Hour),
 		},
 	}
 
-	for i, tc := range testCases {
-		tcID := fmt.Sprintf("test %d: %s", i, tc.name)
-
+	for _, tc := range testCases {
 		var d time.Duration
 
 		ds := psetter.Duration{Value: &d}
@@ -70,14 +65,9 @@ func TestDuration(t *testing.T) {
 
 		err := ds.SetWithVal("", tc.val)
 
-		ok := testhelper.CheckError(t, tcID, err, tc.errorExpected, []string{})
+		ok := testhelper.CheckExpErr(t, err, tc)
 		if ok && err == nil {
-			if d != tc.expDuration {
-				t.Log(tcID)
-				t.Logf("\t: duration expected: %v\n", tc.expDuration)
-				t.Logf("\t:               was: %v\n", d)
-				t.Errorf("\t: unexpected duration\n")
-			}
+			testhelper.DiffDuration(t, tc.IDStr(), "val", d, tc.expDuration)
 		}
 	}
 }

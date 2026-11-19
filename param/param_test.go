@@ -2,14 +2,13 @@ package param_test
 
 import (
 	"fmt"
-	"reflect"
 	"testing"
 
 	"github.com/nickwells/errutil.mod/errutil"
 	"github.com/nickwells/param.mod/v7/param"
 	"github.com/nickwells/param.mod/v7/paramset"
 	"github.com/nickwells/param.mod/v7/psetter"
-	"github.com/nickwells/testhelper.mod/v2/testhelper"
+	"github.com/nickwells/testhelper.mod/v3/testhelper"
 )
 
 const badParamErrorValue = "is invalid. It must start with a letter and" +
@@ -433,20 +432,14 @@ func TestParamAddPos(t *testing.T) {
 		if !panicked {
 			errMap, panicked, panicVal, stackTrace := panicSafeTestParse(
 				ps, tc.paramsToParse)
-			if !testhelper.PanicCheckStringWithStack(t, tc.IDStr(),
+			if !testhelper.PanicCheckString(t, tc.IDStr(),
 				panicked, false,
 				panicVal, []string{}, stackTrace) {
 				errMapCheck(t, tc.IDStr(), errMap, tc.errsExpected)
 
-				if !reflect.DeepEqual(ps.TrailingParams(),
-					tc.trailingParamsExpected) {
-					t.Log(tc.IDStr())
-					t.Logf("\t: trailing params received: %v\n",
-						ps.TrailingParams())
-					t.Logf("\t: trailing params expected: %v\n",
-						tc.trailingParamsExpected)
-					t.Errorf("\t: unexpected trailing params\n")
-				}
+				testhelper.DiffSliceString(t,
+					tc.IDStr(), "trailing parameters",
+					ps.TrailingParams(), tc.trailingParamsExpected)
 			}
 		}
 	}
@@ -699,42 +692,26 @@ func TestParamByName(t *testing.T) {
 		param.AltNames(param1AltName))
 
 	altNames := p.AltNames()
-	if len(altNames) != 2 {
-		t.Error("the parameter should have had two names, has: ",
-			len(altNames))
-	} else {
-		if altNames[0] != param1Name {
-			t.Error("the parameter should have had ",
-				param1Name, " as a principal name: ",
-				" was ", altNames[0])
-		}
-
-		if altNames[1] != param1AltName {
-			t.Error("the parameter should have had as an alternative name: ",
-				param1AltName, " was ", altNames[1])
-		}
+	if !testhelper.DiffInt(t, t.Name(), "parameter names", len(altNames), 2) {
+		testhelper.DiffString(t, t.Name(), "principal name",
+			altNames[0], param1Name)
+		testhelper.DiffString(t, t.Name(), "alternative name",
+			altNames[1], param1AltName)
 	}
 
 	ws := p.WhereSet()
-	if len(ws) != 0 {
-		t.Error(
-			"Parse has not been called but the parameter WhereSet list has: ",
-			len(ws), " entries")
-	}
+	testhelper.DiffSliceString(t, t.Name(), "WhereSet", ws, []string{})
 
-	if p.InitialValue() != val1InitialVal {
-		t.Error(
-			"the initial value of the parameter was expected to be: ",
-			val1InitialVal, "  but was: ", p.InitialValue())
-	}
+	testhelper.DiffString(t, t.Name(), "parameter initial value",
+		p.InitialValue(), val1InitialVal)
 
 	if pvr := p.Setter().ValueReq(); pvr != param.Mandatory {
-		t.Error("a parameter value should be required for an Int64"+
+		t.Error("a parameter value should be required for an int"+
 			" ValueReq() returned: ", pvr.String())
 	}
 
 	if p.Setter().AllowedValues() == "" {
 		t.Error(
-			"a non-empty allowed values string is expected for an Int64")
+			"a non-empty allowed values string is expected for an int")
 	}
 }

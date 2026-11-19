@@ -12,22 +12,18 @@ import (
 	"github.com/nickwells/param.mod/v7/phelp"
 	"github.com/nickwells/param.mod/v7/psetter"
 	"github.com/nickwells/param.mod/v7/ptypes"
-	"github.com/nickwells/testhelper.mod/v2/testhelper"
+	"github.com/nickwells/testhelper.mod/v3/testhelper"
 )
 
-const (
-	testDataDir = "testdata"
-	helpSubDir  = "help"
-	cfgFileDir  = "configFiles"
+const paramGroupName = "test-group1"
 
-	paramGroupName = "test-group1"
-)
+var configPath = filepath.Join("testdata", "configFiles")
 
 var gfc = testhelper.GoldenFileCfg{
-	DirNames:               []string{testDataDir, helpSubDir},
+	DirNames:               []string{"help"},
 	Sfx:                    "txt",
-	UpdFlagName:            "upd-help-files",
-	KeepBadResultsFlagName: "keep-bad-results",
+	UpdFlagName:            "upd-files-help",
+	KeepBadResultsFlagName: "keep-bad-results-help",
 }
 
 func init() {
@@ -320,7 +316,7 @@ func TestHelp(t *testing.T) {
 			},
 			configFiles: []configFileDetails{
 				{
-					name:      filepath.Join(testDataDir, cfgFileDir, "cfg-with-param"),
+					name:      filepath.Join(configPath, "cfg-with-param"),
 					mustExist: true,
 				},
 			},
@@ -413,28 +409,28 @@ func TestHelp(t *testing.T) {
 			params: []string{"-help", "-param2=99"},
 			configFiles: []configFileDetails{
 				{
-					name:      filepath.Join(testDataDir, cfgFileDir, "cfg1"),
+					name:      filepath.Join(configPath, "cfg1"),
 					groupName: paramGroupName,
 					mustExist: true,
 				},
 				{
-					name:      filepath.Join(testDataDir, cfgFileDir, "cfg2"),
+					name:      filepath.Join(configPath, "cfg2"),
 					groupName: paramGroupName,
 				},
 				{
-					name:      filepath.Join(testDataDir, cfgFileDir, "cfg3"),
+					name:      filepath.Join(configPath, "cfg3"),
 					mustExist: true,
 				},
 				{
-					name: filepath.Join(testDataDir, cfgFileDir, "cfg4"),
+					name: filepath.Join(configPath, "cfg4"),
 				},
 				{
-					name:      filepath.Join(testDataDir, cfgFileDir, "cfg5"),
+					name:      filepath.Join(configPath, "cfg5"),
 					strictCF:  true,
 					mustExist: true,
 				},
 				{
-					name:     filepath.Join(testDataDir, cfgFileDir, "cfg6"),
+					name:     filepath.Join(configPath, "cfg6"),
 					strictCF: true,
 				},
 			},

@@ -8,19 +8,14 @@ import (
 	"github.com/nickwells/param.mod/v7/param"
 	"github.com/nickwells/param.mod/v7/psetter"
 	"github.com/nickwells/param.mod/v7/ptypes"
-	"github.com/nickwells/testhelper.mod/v2/testhelper"
-)
-
-const (
-	testDataDir       = "testdata"
-	allowedValsSubDir = "allowedVals"
+	"github.com/nickwells/testhelper.mod/v3/testhelper"
 )
 
 var gfc = testhelper.GoldenFileCfg{
-	DirNames:               []string{testDataDir, allowedValsSubDir},
+	DirNames:               []string{"allowedVals"},
 	Sfx:                    "txt",
-	UpdFlagName:            "upd-help-files",
-	KeepBadResultsFlagName: "keep-bad-results",
+	UpdFlagName:            "upd-files-allowedVals",
+	KeepBadResultsFlagName: "keep-bad-results-allowedVals",
 }
 
 func init() {

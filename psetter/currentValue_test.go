@@ -7,7 +7,7 @@ import (
 
 	"github.com/nickwells/param.mod/v7/param"
 	"github.com/nickwells/param.mod/v7/psetter"
-	"github.com/nickwells/testhelper.mod/v2/testhelper"
+	"github.com/nickwells/testhelper.mod/v3/testhelper"
 )
 
 func TestCurrentValue(t *testing.T) {
@@ -66,113 +66,108 @@ func TestCurrentValue(t *testing.T) {
 
 	testCases := []struct {
 		testhelper.ID
-		s             param.Setter
-		expectedValue string
+		s      param.Setter
+		expVal string
 	}{
 		{
-			ID:            testhelper.MkID("bool - true"),
-			s:             setterBool,
-			expectedValue: "true",
+			ID:     testhelper.MkID("bool - true"),
+			s:      setterBool,
+			expVal: "true",
 		},
 		{
-			ID:            testhelper.MkID("bool - true"),
-			s:             setterBoolInverted,
-			expectedValue: "false",
+			ID:     testhelper.MkID("bool - true"),
+			s:      setterBoolInverted,
+			expVal: "false",
 		},
 		{
-			ID:            testhelper.MkID("duration - 1ms"),
-			s:             setterDuration,
-			expectedValue: "1ms",
+			ID:     testhelper.MkID("duration - 1ms"),
+			s:      setterDuration,
+			expVal: "1ms",
 		},
 		{
-			ID:            testhelper.MkID("enumlist - hello,world"),
-			s:             setterEnumList,
-			expectedValue: "hello,world",
+			ID:     testhelper.MkID("enumlist - hello,world"),
+			s:      setterEnumList,
+			expVal: "hello,world",
 		},
 		{
-			ID:            testhelper.MkID("enummap - val=true"),
-			s:             setterEnumMap,
-			expectedValue: "hello=true",
+			ID:     testhelper.MkID("enummap - val=true"),
+			s:      setterEnumMap,
+			expVal: "hello=true",
 		},
 		{
-			ID:            testhelper.MkID("enum - Hello, World!"),
-			s:             setterEnum,
-			expectedValue: "Hello, World!",
+			ID:     testhelper.MkID("enum - Hello, World!"),
+			s:      setterEnum,
+			expVal: "Hello, World!",
 		},
 		{
-			ID:            testhelper.MkID("float64 - 3.14159"),
-			s:             setterFloat64,
-			expectedValue: "3.14159",
+			ID:     testhelper.MkID("float64 - 3.14159"),
+			s:      setterFloat64,
+			expVal: "3.14159",
 		},
 		{
-			ID:            testhelper.MkID("Int64List - 1,2"),
-			s:             setterInt64List,
-			expectedValue: "1,2",
+			ID:     testhelper.MkID("Int64List - 1,2"),
+			s:      setterInt64List,
+			expVal: "1,2",
 		},
 		{
-			ID:            testhelper.MkID("Int64 - 42"),
-			s:             setterInt64,
-			expectedValue: "42",
+			ID:     testhelper.MkID("Int64 - 42"),
+			s:      setterInt64,
+			expVal: "42",
 		},
 		{
-			ID:            testhelper.MkID("Uint64 - 42"),
-			s:             setterUint64,
-			expectedValue: "42",
+			ID:     testhelper.MkID("Uint64 - 42"),
+			s:      setterUint64,
+			expVal: "42",
 		},
 		{
-			ID:            testhelper.MkID("Map - hello=true"),
-			s:             setterMap,
-			expectedValue: "hello=true",
+			ID:     testhelper.MkID("Map - hello=true"),
+			s:      setterMap,
+			expVal: "hello=true",
 		},
 		{
-			ID:            testhelper.MkID("Nil"),
-			s:             setterNil,
-			expectedValue: "none",
+			ID:     testhelper.MkID("Nil"),
+			s:      setterNil,
+			expVal: "none",
 		},
 		{
-			ID:            testhelper.MkID("Pathname - /a/b/c"),
-			s:             setterPathname,
-			expectedValue: "/a/b/c",
+			ID:     testhelper.MkID("Pathname - /a/b/c"),
+			s:      setterPathname,
+			expVal: "/a/b/c",
 		},
 		{
-			ID:            testhelper.MkID("Pathname - /a/b/c"),
-			s:             setterPathname,
-			expectedValue: "/a/b/c",
+			ID:     testhelper.MkID("Pathname - /a/b/c"),
+			s:      setterPathname,
+			expVal: "/a/b/c",
 		},
 		{
-			ID:            testhelper.MkID("Regexp - [a-z]*"),
-			s:             setterRegexp,
-			expectedValue: "[a-z]*",
+			ID:     testhelper.MkID("Regexp - [a-z]*"),
+			s:      setterRegexp,
+			expVal: "[a-z]*",
 		},
 		{
-			ID:            testhelper.MkID("RegexpNil - Illegal value"),
-			s:             setterRegexpNil,
-			expectedValue: "Illegal value",
+			ID:     testhelper.MkID("RegexpNil - Illegal value"),
+			s:      setterRegexpNil,
+			expVal: "Illegal value",
 		},
 		{
-			ID:            testhelper.MkID("String - Hello, World!"),
-			s:             setterString,
-			expectedValue: "Hello, World!",
+			ID:     testhelper.MkID("String - Hello, World!"),
+			s:      setterString,
+			expVal: "Hello, World!",
 		},
 		{
-			ID:            testhelper.MkID("StrList - hello,world"),
-			s:             setterStrList,
-			expectedValue: "hello,world",
+			ID:     testhelper.MkID("StrList - hello,world"),
+			s:      setterStrList,
+			expVal: "hello,world",
 		},
 		{
-			ID:            testhelper.MkID("TimeLocation - UTC"),
-			s:             setterTimeLocation,
-			expectedValue: "UTC",
+			ID:     testhelper.MkID("TimeLocation - UTC"),
+			s:      setterTimeLocation,
+			expVal: "UTC",
 		},
 	}
 
 	for _, tc := range testCases {
 		cv := tc.s.CurrentValue()
-		if cv != tc.expectedValue {
-			t.Log(tc.IDStr())
-			t.Log("\t: expected: ", tc.expectedValue)
-			t.Log("\t:      got: ", cv)
-			t.Errorf("\t: unexpected return from CurrentValue\n")
-		}
+		testhelper.DiffString(t, tc.IDStr(), "CurrentValue", cv, tc.expVal)
 	}
 }

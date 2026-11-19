@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/nickwells/location.mod/location"
-	"github.com/nickwells/testhelper.mod/v2/testhelper"
+	"github.com/nickwells/testhelper.mod/v3/testhelper"
 )
 
 type noHelpNoExitNoErrRpt struct{}
@@ -179,19 +179,13 @@ func TestSplitParamName(t *testing.T) {
 
 	for _, tc := range testCases {
 		progNames, paramName := splitParamSpec(tc.pName)
-		if testhelper.StringSliceDiff(progNames, tc.expProgNames) {
-			t.Log(tc.IDStr())
-			t.Logf("\t: expected: %v\n", tc.expProgNames)
-			t.Logf("\t:      got: %v\n", progNames)
-			t.Errorf("\t: Unexpected program names")
-		}
+		testhelper.DiffSliceString(t,
+			tc.IDStr(), "program names",
+			progNames, tc.expProgNames)
 
-		if paramName != tc.expParamName {
-			t.Log(tc.IDStr())
-			t.Logf("\t: expected: %s\n", tc.expParamName)
-			t.Logf("\t:      got: %s\n", paramName)
-			t.Errorf("\t: Unexpected param name")
-		}
+		testhelper.DiffString(t,
+			tc.IDStr(), "param name",
+			paramName, tc.expParamName)
 	}
 }
 
@@ -231,19 +225,12 @@ func TestParamLineParser(t *testing.T) {
 		_ = pflp.ParseLine(tc.line, loc)
 
 		errs := ps.errMap[tc.pname]
-		if len(errs) == 0 && tc.ErrExpected() {
-			t.Log(tc.IDStr())
-			t.Errorf("\t: an error was expected but not found\n")
-		} else if len(errs) != 1 {
-			t.Log(tc.IDStr())
-
-			for _, err := range errs {
-				t.Log("\t: ", err)
+		if tc.ErrExpected() {
+			if !testhelper.DiffInt(t, tc.IDStr(), "error count", len(errs), 1) {
+				testhelper.CheckExpErr(t, errs[0], tc)
 			}
-
-			t.Errorf("\t: too many errors were seen\n")
 		} else {
-			testhelper.CheckExpErr(t, errs[0], tc)
+			testhelper.DiffInt(t, tc.IDStr(), "error count", len(errs), 0)
 		}
 	}
 }
