@@ -53,17 +53,19 @@ type Parser struct {
 	// the PostParse func , if any) is called.
 	ExpVal any
 	// CheckFunc should return an error if Val differs unexpectedly from
-	// ExpVal.
+	// ExpVal. If it is nil then the value check is skipped; the user can
+	// choose to test the Parse.Val against the Parser.ExpVal directly
 	CheckFunc func(val, expVal any) error
 
-	// Pre is called before Parse. Any error will stop the Test and the error
-	// will be returned.
+	// Pre, if not nil, is called before Parse. Any error will stop the Test
+	// and the error will be returned.
 	Pre func() error
-	// PostParse is called after Parse and before any errors are gathered and
-	// checked and before the values are compared. Any error will stop the
-	// Test and the error will be returned.
+	// PostParse, if not nil, is called after Parse and before any errors are
+	// gathered and checked and before the values are compared. Any error
+	// will stop the Test and the error will be returned.
 	PostParse func(*param.PSet, any) error
-	// Post is called at the very end. Any error will be returned.
+	// Post, if not nil, is called at the very end. Any error will be
+	// returned.
 	Post func() error
 
 	// Args are the parameters to be passed to PSet.Parse.
@@ -126,12 +128,14 @@ func (p Parser) Test(t *testing.T) (err error) {
 		return err
 	}
 
-	if err = p.CheckFunc(p.Val, p.ExpVal); err != nil {
-		t.Log(p.IDStr())
-		t.Logf("\t: Unexpected error: %s\n", err)
-		t.Error("\t: The resultant value is not as expected\n")
+	if p.CheckFunc != nil {
+		if err = p.CheckFunc(p.Val, p.ExpVal); err != nil {
+			t.Log(p.IDStr())
+			t.Logf("\t: Unexpected error: %s\n", err)
+			t.Error("\t: The resultant value is not as expected\n")
 
-		return err
+			return err
+		}
 	}
 
 	return nil
