@@ -10,13 +10,7 @@ import (
 	"github.com/nickwells/testhelper.mod/v3/testhelper"
 )
 
-var commonEnumMapGFC = testhelper.GoldenFileCfg{
-	DirNames:               []string{"EnumMap"},
-	Pfx:                    "gf",
-	Sfx:                    "txt",
-	UpdFlagName:            "upd-files-EnumMap",
-	KeepBadResultsFlagName: "keep-bad-results-EnumMap",
-}
+var commonEnumMapGFC = testhelper.GoldenFileCfg{ID: "EnumMap"}
 
 func init() {
 	commonEnumMapGFC.AddUpdateFlag()

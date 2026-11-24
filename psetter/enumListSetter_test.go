@@ -10,13 +10,7 @@ import (
 	"github.com/nickwells/testhelper.mod/v3/testhelper"
 )
 
-var commonGFCEnumList = testhelper.GoldenFileCfg{
-	DirNames:               []string{"EnumList"},
-	Pfx:                    "gf",
-	Sfx:                    "txt",
-	UpdFlagName:            "upd-files-EnumList",
-	KeepBadResultsFlagName: "keep-bad-results-EnumList",
-}
+var commonGFCEnumList = testhelper.GoldenFileCfg{ID: "EnumList"}
 
 func init() {
 	commonGFCEnumList.AddUpdateFlag()

@@ -10,13 +10,7 @@ import (
 	"github.com/nickwells/testhelper.mod/v3/testhelper"
 )
 
-var commonGFCTaggedValueList = testhelper.GoldenFileCfg{
-	DirNames:               []string{"TaggedValueList"},
-	Pfx:                    "gf",
-	Sfx:                    "txt",
-	UpdFlagName:            "upd-files-TaggedValueList",
-	KeepBadResultsFlagName: "keep-bad-results-TaggedValueList",
-}
+var commonGFCTaggedValueList = testhelper.GoldenFileCfg{ID: "TaggedValueList"}
 
 func init() {
 	commonGFCTaggedValueList.AddUpdateFlag()

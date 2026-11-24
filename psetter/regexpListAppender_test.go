@@ -11,11 +11,7 @@ import (
 )
 
 var commonGFCRegexpListAppender = testhelper.GoldenFileCfg{
-	DirNames:               []string{"RegexpListAppender"},
-	Pfx:                    "gf",
-	Sfx:                    "txt",
-	UpdFlagName:            "upd-files-RegexpListAppender",
-	KeepBadResultsFlagName: "keep-bad-results-RegexpListAppender",
+	ID: "RegexpListAppender",
 }
 
 func init() {

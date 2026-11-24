@@ -11,12 +11,7 @@ import (
 	"github.com/nickwells/testhelper.mod/v3/testhelper"
 )
 
-var gfc = testhelper.GoldenFileCfg{
-	DirNames:               []string{"allowedVals"},
-	Sfx:                    "txt",
-	UpdFlagName:            "upd-files-allowedVals",
-	KeepBadResultsFlagName: "keep-bad-results-allowedVals",
-}
+var gfc = testhelper.GoldenFileCfg{ID: "allowedVals"}
 
 func init() {
 	gfc.AddUpdateFlag()

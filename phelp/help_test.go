@@ -19,12 +19,7 @@ const paramGroupName = "test-group1"
 
 var configPath = filepath.Join("testdata", "configFiles")
 
-var gfc = testhelper.GoldenFileCfg{
-	DirNames:               []string{"help"},
-	Sfx:                    "txt",
-	UpdFlagName:            "upd-files-help",
-	KeepBadResultsFlagName: "keep-bad-results-help",
-}
+var gfc = testhelper.GoldenFileCfg{ID: "help"}
 
 func init() {
 	gfc.AddUpdateFlag()
