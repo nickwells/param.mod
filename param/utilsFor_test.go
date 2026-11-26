@@ -3,7 +3,6 @@ package param_test
 import (
 	"errors"
 	"fmt"
-	"runtime/debug"
 	"strings"
 	"testing"
 
@@ -117,97 +116,6 @@ type paramInitialisers struct {
 
 	ppi    *posParamInitialiser
 	ppiSBS ShouldBeSetType
-}
-
-// panicSafeTestAddByPos adds a ByPos parameter to a parameter set and
-// catches any panics. Then it returns the added parameter (if any), a
-// boolean indicating if a panic occurred and the value recovered from the
-// panic
-func panicSafeTestAddByPos(ps *param.PSet, ppi *posParamInitialiser,
-) (pp *param.ByPos, panicked bool, panicVal any,
-) {
-	if ppi == nil {
-		return
-	}
-
-	defer func() {
-		if r := recover(); r != nil {
-			panicked = true
-			panicVal = r
-		}
-	}()
-
-	pp = ps.AddByPos(ppi.name, ppi.setter, ppi.desc, ppi.opts...)
-
-	return pp, panicked, panicVal
-}
-
-// panicSafeTestAddByName adds a ByName parameter to a parameter set and
-// catches any panics. Then it returns the added parameter (if any), a
-// boolean indicating if a panic occurred and the value recovered from the
-// panic
-func panicSafeTestAddByName(ps *param.PSet, npi *namedParamInitialiser,
-) (p *param.ByName, panicked bool, panicVal any,
-) {
-	if npi == nil {
-		return
-	}
-
-	defer func() {
-		if r := recover(); r != nil {
-			panicked = true
-			panicVal = r
-		}
-	}()
-
-	p = ps.Add(npi.name, npi.setter, npi.desc, npi.opts...)
-
-	return p, panicked, panicVal
-}
-
-// panicSafeTestParse parses the supplied parameters and catches any
-// panics. Then it returns a map of the errors (if any), a boolean indicating
-// if a panic occurred and the value recovered from the panic
-func panicSafeTestParse(
-	ps *param.PSet,
-	params []string,
-) (
-	errMap errutil.ErrMap,
-	panicked bool, panicVal any,
-	stackTrace []byte,
-) {
-	defer func() {
-		if r := recover(); r != nil {
-			panicked = true
-			panicVal = r
-			stackTrace = debug.Stack()
-		}
-	}()
-
-	stackTrace = []byte{}
-
-	ps.Parse(params)
-
-	return ps.Errors(), panicked, panicVal, stackTrace
-}
-
-// panicSafeAddGroup sets the group description and catches any
-// panics. Then it returns a boolean indicating if a panic occurred and the
-// value recovered from the panic
-func panicSafeAddGroup(ps *param.PSet, groupName, desc string,
-) (panicked bool, panicVal any, stackTrace []byte,
-) {
-	defer func() {
-		if r := recover(); r != nil {
-			panicked = true
-			panicVal = r
-			stackTrace = debug.Stack()
-		}
-	}()
-
-	ps.AddGroup(groupName, desc)
-
-	return panicked, panicVal, stackTrace
 }
 
 // =======================================================

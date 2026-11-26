@@ -61,13 +61,13 @@ func (s *Setter) SetVR(vr param.ValueReq) {
 func (s Setter) Test(t *testing.T) {
 	t.Helper()
 
-	panicked, panicVal, stack := testhelper.PanicSafe(
+	pi := testhelper.PanicSafe(
 		func() {
 			s.PSetter.CheckSetter(s.ParamName)
 		})
-	testhelper.CheckExpPanic(t, panicked, panicVal, s, stack)
+	testhelper.CheckExpPanic(t, pi, s)
 
-	if panicked || s.PanicExpected() {
+	if pi.Panicked || s.PanicExpected() {
 		return
 	}
 

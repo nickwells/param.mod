@@ -26,7 +26,7 @@ func TestParamAdd(t *testing.T) {
 		{
 			ID:  testhelper.MkID("bad name - empty"),
 			npi: &namedParamInitialiser{setter: psetter.Int[int64]{Value: &p1}},
-			ExpPanic: testhelper.MkExpPanic(
+			ExpPanic: testhelper.MkExpPanicError(
 				"the parameter name",
 				badParamErrorValue),
 		},
@@ -36,7 +36,7 @@ func TestParamAdd(t *testing.T) {
 				name:   "?",
 				setter: psetter.Int[int64]{Value: &p1},
 			},
-			ExpPanic: testhelper.MkExpPanic(
+			ExpPanic: testhelper.MkExpPanicError(
 				"the parameter name",
 				badParamErrorValue),
 		},
@@ -46,7 +46,7 @@ func TestParamAdd(t *testing.T) {
 				name:   "-hello",
 				setter: psetter.Int[int64]{Value: &p1},
 			},
-			ExpPanic: testhelper.MkExpPanic(
+			ExpPanic: testhelper.MkExpPanicError(
 				"the parameter name",
 				badParamErrorValue),
 		},
@@ -68,7 +68,7 @@ func TestParamAdd(t *testing.T) {
 				name:   "param-1",
 				setter: psetter.Int[int64]{Value: &p1},
 			},
-			ExpPanic: testhelper.MkExpPanic(
+			ExpPanic: testhelper.MkExpPanicError(
 				"parameter name",
 				"has already been used"),
 			paramShouldExist: true,
@@ -80,7 +80,7 @@ func TestParamAdd(t *testing.T) {
 				setter: psetter.Int[int64]{Value: &p1},
 				opts:   []param.ByNameOptFunc{param.AltNames("param-1")},
 			},
-			ExpPanic: testhelper.MkExpPanic(
+			ExpPanic: testhelper.MkExpPanicError(
 				"parameter name",
 				"has already been used"),
 			paramShouldExist: true,
@@ -92,7 +92,7 @@ func TestParamAdd(t *testing.T) {
 				setter: psetter.Int[int64]{Value: &p1},
 				opts:   []param.ByNameOptFunc{param.AltNames("?")},
 			},
-			ExpPanic: testhelper.MkExpPanic(
+			ExpPanic: testhelper.MkExpPanicError(
 				"parameter name",
 				badParamErrorValue),
 			paramShouldExist: true,
@@ -104,7 +104,7 @@ func TestParamAdd(t *testing.T) {
 				setter: psetter.Int[int64]{Value: &p1},
 				opts:   []param.ByNameOptFunc{param.AltNames("param-1-alt")},
 			},
-			ExpPanic: testhelper.MkExpPanic(
+			ExpPanic: testhelper.MkExpPanicError(
 				"parameter name",
 				`has already been used as an alternative to "param-1"`,
 				`a member of parameter group "test"`),
@@ -113,9 +113,18 @@ func TestParamAdd(t *testing.T) {
 	}
 
 	ps := paramset.NewNoHelpNoExitNoErrRpt()
+
 	for _, tc := range testCases {
-		p, panicked, panicVal := panicSafeTestAddByName(ps, tc.npi)
-		testhelper.CheckExpPanicError(t, panicked, panicVal, tc)
+		var p *param.ByName
+
+		pi := testhelper.PanicSafe(func() {
+			if tc.npi != nil {
+				npi := tc.npi
+
+				p = ps.Add(npi.name, npi.setter, npi.desc, npi.opts...)
+			}
+		})
+		testhelper.CheckExpPanic(t, pi, tc)
 
 		p2, err := ps.GetParamByName(tc.npi.name)
 		if tc.paramShouldExist {
@@ -263,7 +272,7 @@ func TestParamAddPos(t *testing.T) {
 					},
 				},
 			},
-			ExpPanic: testhelper.MkExpPanic(
+			ExpPanic: testhelper.MkExpPanicError(
 				"the parameter name",
 				badParamErrorValue),
 		},
@@ -292,7 +301,7 @@ func TestParamAddPos(t *testing.T) {
 					},
 				},
 			},
-			ExpPanic: testhelper.MkExpPanic(
+			ExpPanic: testhelper.MkExpPanicError(
 				`can't add positional parameter 1: "ppi1":`,
 				"the param set has 1 non-positional parameters.",
 				" It cannot also have a terminal positional parameter as"+
@@ -323,7 +332,7 @@ func TestParamAddPos(t *testing.T) {
 					},
 				},
 			},
-			ExpPanic: testhelper.MkExpPanic(
+			ExpPanic: testhelper.MkExpPanicError(
 				"it can never be used as the param set has" +
 					" a terminal positional parameter"),
 		},
@@ -348,7 +357,7 @@ func TestParamAddPos(t *testing.T) {
 					},
 				},
 			},
-			ExpPanic: testhelper.MkExpPanic(
+			ExpPanic: testhelper.MkExpPanicError(
 				`positional parameter 0 ("ppi1") is marked as terminal but` +
 					" is not the last positional parameter"),
 		},
@@ -395,31 +404,34 @@ func TestParamAddPos(t *testing.T) {
 	for _, tc := range testCases {
 		ps := paramset.NewNoHelpNoExitNoErrRpt()
 
-		var panicked bool
-
-		var panicVal any
+		var pi testhelper.PanicInfo
 
 		var posIdx int
 
-		for _, pi := range tc.pi {
-			if pi.npi != nil {
-				_, panicked, panicVal = panicSafeTestAddByName(ps, pi.npi)
+		for _, pInit := range tc.pi {
+			if pInit.npi != nil {
+				npi := pInit.npi
+				pi = testhelper.PanicSafe(func() {
+					ps.Add(npi.name, npi.setter, npi.desc, npi.opts...)
+				})
 
-				np, err := ps.GetParamByName(pi.npi.name)
-				checkByNameVal(t, tc.IDStr(), pi.npi.name, np, err, pi.npiSBS)
+				np, err := ps.GetParamByName(pInit.npi.name)
+				checkByNameVal(t, tc.IDStr(), npi.name, np, err, pInit.npiSBS)
 
-				if panicked {
+				if pi.Panicked {
 					break
 				}
 			}
 
-			if pi.ppi != nil {
-				_, panicked, panicVal = panicSafeTestAddByPos(ps, pi.ppi)
-
+			if pInit.ppi != nil {
+				ppi := pInit.ppi
+				pi = testhelper.PanicSafe(func() {
+					ps.AddByPos(ppi.name, ppi.setter, ppi.desc, ppi.opts...)
+				})
 				pp, err := ps.GetParamByPos(posIdx)
-				checkByPosVal(t, tc.IDStr(), posIdx, pp, err, pi.ppiSBS)
+				checkByPosVal(t, tc.IDStr(), posIdx, pp, err, pInit.ppiSBS)
 
-				if panicked {
+				if pi.Panicked {
 					break
 				}
 
@@ -427,15 +439,12 @@ func TestParamAddPos(t *testing.T) {
 			}
 		}
 
-		testhelper.CheckExpPanicError(t, panicked, panicVal, tc)
+		testhelper.CheckExpPanic(t, pi, tc)
 
-		if !panicked {
-			errMap, panicked, panicVal, stackTrace := panicSafeTestParse(
-				ps, tc.paramsToParse)
-			if !testhelper.PanicCheckString(t, tc.IDStr(),
-				panicked, false,
-				panicVal, []string{}, stackTrace) {
-				errMapCheck(t, tc.IDStr(), errMap, tc.errsExpected)
+		if !pi.Panicked {
+			pi := testhelper.PanicSafe(func() { ps.Parse(tc.paramsToParse) })
+			if !testhelper.CheckNoPanic(t, tc.IDStr(), pi) {
+				errMapCheck(t, tc.IDStr(), ps.Errors(), tc.errsExpected)
 
 				testhelper.DiffSliceString(t,
 					tc.IDStr(), "trailing parameters",
@@ -456,11 +465,9 @@ func parsePSet(t *testing.T, ps *param.PSet, args []string) errutil.ErrMap {
 		t.Errorf("\t: PSet.AlreadyParsed() indicates parsing has been done")
 	}
 
-	errMap, panicked, panicVal, stackTrace := panicSafeTestParse(ps, args)
-
-	if testhelper.ReportUnexpectedPanic(t, t.Name(),
-		panicked, panicVal, stackTrace) {
-		return errMap
+	pi := testhelper.PanicSafe(func() { ps.Parse(args) })
+	if testhelper.CheckNoPanic(t, t.Name(), pi) {
+		return ps.Errors()
 	}
 
 	if err := ps.AlreadyParsed(); err == nil {
@@ -468,7 +475,7 @@ func parsePSet(t *testing.T, ps *param.PSet, args []string) errutil.ErrMap {
 		t.Errorf("\t: parsing complete but PSet.AlreadyParsed returns no error")
 	}
 
-	return errMap
+	return ps.Errors()
 }
 
 func TestParamParseTwice(t *testing.T) {
@@ -479,48 +486,47 @@ func TestParamParseTwice(t *testing.T) {
 		t.Errorf("\t: unexpected errors were detected while parsing")
 	}
 
-	_, panicked, panicVal, _ := panicSafeTestParse(ps, []string{})
-	testhelper.PanicCheckError(t, t.Name(),
-		panicked, true,
-		panicVal, []string{"param.PSet.Parse has already been called, from:"})
+	pi := testhelper.PanicSafe(func() { ps.Parse(nil) })
+	testhelper.CheckExpPanicWithID(t, t.Name(), pi,
+		testhelper.MkExpPanicError(
+			"param.PSet.Parse has already been called, from:"))
 }
 
 func TestParamAddParamAfterParse(t *testing.T) {
 	var p1 int64
 
 	ps := paramset.NewNoHelpNoExitNoErrRpt()
-	errMap := parsePSet(t, ps, []string{})
+	errMap := parsePSet(t, ps, nil)
 
 	if logErrMap(t, errMap) {
 		t.Errorf("\t: unexpected errors were detected while parsing")
 	}
 
-	_, panicked, panicVal := panicSafeTestAddByName(ps,
-		&namedParamInitialiser{
-			name:   "test99",
-			setter: psetter.Int[int64]{Value: &p1},
-			desc:   "desc - this should not be added",
-		})
+	pi := testhelper.PanicSafe(func() {
+		ps.Add("testByName",
+			psetter.Int[int64]{Value: &p1},
+			"desc: this should not be added")
+	})
 
-	testhelper.PanicCheckError(t, "param.Add - adding a param after parsing",
-		panicked, true,
-		panicVal, []string{
-			`can't add named parameter: "test99":` +
-				" param.PSet.Parse has already been called, from:",
-		})
+	testhelper.CheckExpPanicWithID(t,
+		"param.Add - adding a param after parsing",
+		pi,
+		testhelper.MkExpPanicError(
+			`can't add named parameter: "testByName":`+
+				" param.PSet.Parse has already been called, from:"))
 
-	_, panicked, panicVal = panicSafeTestAddByPos(ps,
-		&posParamInitialiser{
-			name:   "ppi1",
-			setter: psetter.Int[int64]{Value: &p1},
-		})
-	testhelper.PanicCheckError(t,
-		"Adding a positional param after parsing",
-		panicked, true,
-		panicVal, []string{
-			`can't add positional parameter 1: "ppi1":` +
-				" param.PSet.Parse has already been called, from:",
-		})
+	pi = testhelper.PanicSafe(func() {
+		ps.AddByPos("testByPos",
+			psetter.Int[int64]{Value: &p1},
+			"desc: this should not be added")
+	})
+
+	testhelper.CheckExpPanicWithID(t,
+		"param.AddByPos - adding a param after parsing",
+		pi,
+		testhelper.MkExpPanicError(
+			`can't add positional parameter 1: "testByPos":`+
+				" param.PSet.Parse has already been called, from:"))
 }
 
 func TestParamParse1(t *testing.T) {
@@ -661,14 +667,20 @@ func TestParamParse(t *testing.T) {
 		ps := paramset.NewNoHelpNoExitNoErrRpt()
 
 		for _, p := range tc.params {
-			panicSafeTestAddByName(ps, p)
+			pi := testhelper.PanicSafe(func() {
+				ps.Add(p.name, p.setter, p.desc, p.opts...)
+			})
+
+			if !testhelper.CheckNoPanic(t, tc.IDStr()+" adding: "+p.name, pi) {
+				break
+			}
 		}
 
-		errMap, panicked, panicVal, stackTrace := panicSafeTestParse(
-			ps, tc.paramsPassed)
-		if !testhelper.ReportUnexpectedPanic(t, tc.IDStr(),
-			panicked, panicVal, stackTrace) {
-			errMapCheck(t, tc.IDStr(), errMap, tc.expectedEMap)
+		pi := testhelper.PanicSafe(func() {
+			ps.Parse(tc.paramsPassed)
+		})
+		if !testhelper.CheckNoPanic(t, tc.IDStr(), pi) {
+			errMapCheck(t, tc.IDStr(), ps.Errors(), tc.expectedEMap)
 		}
 	}
 }

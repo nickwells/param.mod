@@ -21,7 +21,7 @@ func TestSetEnv(t *testing.T) {
 	}{
 		{
 			ID: testhelper.MkID("empty set - SetEnvPrefix - empty prefix"),
-			ExpPanic: testhelper.MkExpPanic(
+			ExpPanic: testhelper.MkExpPanicError(
 				`environment variable prefix must not be empty`),
 			seq: []pfxFunc{
 				{
@@ -32,7 +32,7 @@ func TestSetEnv(t *testing.T) {
 		},
 		{
 			ID: testhelper.MkID("empty set - AddEnvPrefix - empty prefix"),
-			ExpPanic: testhelper.MkExpPanic(
+			ExpPanic: testhelper.MkExpPanicError(
 				`environment variable prefix must not be empty`),
 			seq: []pfxFunc{
 				{
@@ -43,7 +43,7 @@ func TestSetEnv(t *testing.T) {
 		},
 		{
 			ID: testhelper.MkID("one prefix - AddEnvPrefix - empty prefix"),
-			ExpPanic: testhelper.MkExpPanic(
+			ExpPanic: testhelper.MkExpPanicError(
 				`environment variable prefix must not be empty`),
 			seq: []pfxFunc{
 				{
@@ -80,7 +80,7 @@ func TestSetEnv(t *testing.T) {
 		},
 		{
 			ID: testhelper.MkID("one prefix - AddEnvPrefix - bad prefix"),
-			ExpPanic: testhelper.MkExpPanic(
+			ExpPanic: testhelper.MkExpPanicError(
 				`invalid environment variable prefix: "some_": ` +
 					`it's a prefix of the already added: "some_Pfx_"`,
 			),
@@ -97,7 +97,7 @@ func TestSetEnv(t *testing.T) {
 		},
 		{
 			ID: testhelper.MkID("one prefix - AddEnvPrefix - bad prefix"),
-			ExpPanic: testhelper.MkExpPanic(
+			ExpPanic: testhelper.MkExpPanicError(
 				`invalid environment variable prefix: "some_Pfx_": ` +
 					`the already added: "some_" is a prefix of it`,
 			),
@@ -116,12 +116,12 @@ func TestSetEnv(t *testing.T) {
 	for _, tc := range testCases {
 		ps := paramset.NewNoHelpNoExitNoErrRpt()
 
-		panicked, panicVal, stack := testhelper.PanicSafe(func() {
+		pi := testhelper.PanicSafe(func() {
 			for _, pf := range tc.seq {
 				pf.f(ps, pf.pfx)
 			}
 		})
 
-		testhelper.CheckExpPanicError(t, panicked, panicVal, tc, stack)
+		testhelper.CheckExpPanic(t, pi, tc)
 	}
 }

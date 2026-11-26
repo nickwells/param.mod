@@ -445,8 +445,10 @@ func TestCheck(t *testing.T) {
 	}
 
 	for _, tc := range testCases {
-		panicked, panicVal := panicSafeCheck(tc.s)
+		pi := testhelper.PanicSafe(func() {
+			tc.s.CheckSetter("test")
+		})
 
-		testhelper.CheckExpPanic(t, panicked, panicVal, tc)
+		testhelper.CheckExpPanic(t, pi, tc)
 	}
 }

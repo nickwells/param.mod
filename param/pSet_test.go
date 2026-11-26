@@ -23,7 +23,7 @@ func TestPSet(t *testing.T) {
 		},
 		{
 			ID:       testhelper.MkID("setopt error"),
-			ExpPanic: testhelper.MkExpPanic("whoops"),
+			ExpPanic: testhelper.MkExpPanicError("whoops"),
 			psOpts: []param.PSetOptFunc{
 				func(_ *param.PSet) error { return errors.New("whoops") },
 			},
@@ -33,11 +33,11 @@ func TestPSet(t *testing.T) {
 	for _, tc := range testCases {
 		var ps *param.PSet
 
-		panicked, panicVal, stack := testhelper.PanicSafe(func() {
+		pi := testhelper.PanicSafe(func() {
 			ps = paramset.NewNoHelpNoExitNoErrRpt(tc.psOpts...)
 		})
-		if !testhelper.CheckExpPanicError(t, panicked, panicVal, tc, stack) &&
-			!panicked {
+		if !testhelper.CheckExpPanic(t, pi, tc) &&
+			!pi.Panicked {
 			if err := ps.AlreadyParsed(); err != nil {
 				t.Log(tc.IDStr())
 				t.Errorf("\t: the parsed flag is unexpectedly set")
@@ -112,11 +112,10 @@ type groupNameAndDesc struct {
 func TestPSet_SetGroupDescription(t *testing.T) {
 	testCases := []struct {
 		testhelper.ID
-		sgdParams        []groupNameAndDesc
-		panicExpected    bool
-		panicMsgContains []string
-		expectedDescs    []groupNameAndDesc
-		groupsExpected   map[string]bool
+		testhelper.ExpPanic
+		sgdParams      []groupNameAndDesc
+		expectedDescs  []groupNameAndDesc
+		groupsExpected map[string]bool
 	}{
 		{
 			ID: testhelper.MkID("all good"),
@@ -140,15 +139,14 @@ func TestPSet_SetGroupDescription(t *testing.T) {
 		},
 		{
 			ID: testhelper.MkID("reset description"),
+			ExpPanic: testhelper.MkExpPanicError(
+				`can't add group: "b": the description was previously set to:`,
+				"group B desc",
+			),
 			sgdParams: []groupNameAndDesc{
 				{name: "a", desc: "group A desc"},
 				{name: "b", desc: "group B desc"},
 				{name: "b", desc: "other group B desc"},
-			},
-			panicExpected: true,
-			panicMsgContains: []string{
-				`can't add group: "b": the description was previously set to:`,
-				"group B desc",
 			},
 			expectedDescs: []groupNameAndDesc{
 				{name: "a", desc: "group A desc"},
@@ -163,13 +161,12 @@ func TestPSet_SetGroupDescription(t *testing.T) {
 		},
 		{
 			ID: testhelper.MkID("bad group name"),
-			sgdParams: []groupNameAndDesc{
-				{name: "99", desc: "group 99 desc"},
-			},
-			panicExpected: true,
-			panicMsgContains: []string{
+			ExpPanic: testhelper.MkExpPanicError(
 				`can't add group: "99":`,
 				`the group name "99" is invalid. It must match`,
+			),
+			sgdParams: []groupNameAndDesc{
+				{name: "99", desc: "group 99 desc"},
 			},
 			expectedDescs: []groupNameAndDesc{
 				{name: "a", desc: ""},
@@ -185,23 +182,16 @@ func TestPSet_SetGroupDescription(t *testing.T) {
 	for _, tc := range testCases {
 		ps := paramset.NewNoHelpNoExitNoErrRpt()
 
-		var panicked bool
+		var pi testhelper.PanicInfo
 
-		var panicVal any
-
-		var stackTrace []byte
-
-		for _, sgdp := range tc.sgdParams {
-			panicked, panicVal, stackTrace = panicSafeAddGroup(ps,
-				sgdp.name, sgdp.desc)
-			if panicked {
+		for _, gp := range tc.sgdParams {
+			pi = testhelper.PanicSafe(func() { ps.AddGroup(gp.name, gp.desc) })
+			if pi.Panicked {
 				break
 			}
 		}
 
-		testhelper.PanicCheckError(t, tc.IDStr(),
-			panicked, tc.panicExpected,
-			panicVal, tc.panicMsgContains, stackTrace)
+		testhelper.CheckExpPanic(t, pi, tc)
 
 		checkGroupDescs(t, tc.IDStr(), ps, tc.expectedDescs)
 

@@ -233,7 +233,7 @@ func TestAliasValueLengths(t *testing.T) {
 		},
 		{
 			ID: testhelper.MkID("panic bad (min > max), min: 2, max: 1"),
-			ExpPanic: testhelper.MkExpPanic(
+			ExpPanic: testhelper.MkExpPanicError(
 				"Aliases.CheckMapLengths: minLen (2) > maxLen (1)"),
 			a: ptypes.Aliases[string]{
 				"a": []string{"aa"},
@@ -244,7 +244,7 @@ func TestAliasValueLengths(t *testing.T) {
 		},
 		{
 			ID: testhelper.MkID("panic bad (min <0), min: -1, max: 1"),
-			ExpPanic: testhelper.MkExpPanic(
+			ExpPanic: testhelper.MkExpPanicError(
 				"Aliases.CheckMapLengths: minLen (-1) <= 0"),
 			a: ptypes.Aliases[string]{
 				"a": []string{"aa"},
@@ -255,7 +255,7 @@ func TestAliasValueLengths(t *testing.T) {
 		},
 		{
 			ID: testhelper.MkID("panic bad (min ==0), min: 0, max: 1"),
-			ExpPanic: testhelper.MkExpPanic(
+			ExpPanic: testhelper.MkExpPanicError(
 				"Aliases.CheckMapLengths: minLen (0) <= 0"),
 			a: ptypes.Aliases[string]{
 				"a": []string{"aa"},
@@ -266,7 +266,7 @@ func TestAliasValueLengths(t *testing.T) {
 		},
 		{
 			ID: testhelper.MkID("panic bad (max <0), min: 1, max: -1"),
-			ExpPanic: testhelper.MkExpPanic(
+			ExpPanic: testhelper.MkExpPanicError(
 				"Aliases.CheckMapLengths: maxLen (-1) <= 0"),
 			a: ptypes.Aliases[string]{
 				"a": []string{"aa"},
@@ -277,7 +277,7 @@ func TestAliasValueLengths(t *testing.T) {
 		},
 		{
 			ID: testhelper.MkID("panic bad (max ==0), min: 1, max: 0"),
-			ExpPanic: testhelper.MkExpPanic(
+			ExpPanic: testhelper.MkExpPanicError(
 				"Aliases.CheckMapLengths: maxLen (0) <= 0"),
 			a: ptypes.Aliases[string]{
 				"a": []string{"aa"},
@@ -317,12 +317,10 @@ func TestAliasValueLengths(t *testing.T) {
 		t.Run(tc.Name, func(t *testing.T) {
 			var err error
 
-			f := func() {
+			pi := testhelper.PanicSafe(func() {
 				err = tc.a.CheckMapLengths(tc.minLen, tc.maxLen)
-			}
-
-			panicked, panicVal, stack := testhelper.PanicSafe(f)
-			if testhelper.CheckExpPanicError(t, panicked, panicVal, tc, stack) {
+			})
+			if testhelper.CheckExpPanic(t, pi, tc) {
 				return
 			}
 
